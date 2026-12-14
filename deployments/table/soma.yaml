@@ -42,7 +42,7 @@ robot:
             - { path: robonix/primitive/gripper/state, description: "Width, and whether something is held." }
 
 description:
-  summary: "A simulated Panda arm at a worktable, with cameras above the table and on the wrist."
+  summary: "A simulated Panda arm at a worktable, with a camera beside the table."
   can_do:
     - "Move the arm along planned paths, and grip things on the table."
     - "Take pictures."

@@ -30,13 +30,6 @@ primitive:
     manifest: package_manifest.camera.yaml
     config:
       camera: external
-  - name: wrist_camera
-    url: https://github.com/enkerewpo/primitive-embodiedosworld-rbnx
-    branch: main
-    manifest: package_manifest.camera.yaml
-    config:
-      camera: wrist
-      streams: false
   - name: arm
     url: https://github.com/enkerewpo/primitive-embodiedosworld-rbnx
     branch: main
