@@ -5,7 +5,7 @@ package:
   description: "Robot description of a simulated robot for motion planning."
   tags: [primitive, simulation, embodiedosworld, robot_description]
   maintainers:
-    - wheatfox <wheatfox17@icloud.com>
+    - enkerewpo <enkerewpo@users.noreply.github.com>
   license: Apache-2.0
 build: bash scripts/build.sh
 start: bash scripts/start.sh robot_description

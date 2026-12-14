@@ -42,3 +42,11 @@ def test_the_planner_sees_the_table_and_nothing_else():
 
     assert not hits(d["qpos"])
     assert any("table" in name for pair in hits([1.4, .6]) for name in pair)
+
+
+def test_a_joint_without_limits_gets_a_range():
+    endless = ARM.replace('name="elbow" type="revolute"', 'name="elbow" type="continuous"').replace(
+        '<limit lower="-2" upper="2" effort="1" velocity="1"/>', "")
+    d = describe(endless, APART, dict(shoulder=0., elbow=3.), ["shoulder", "elbow"], tool_frame="tcp", speed=1.,
+                 acceleration=2., boxes=[])
+    assert np.allclose(mujoco.MjSpec.from_string(d["xml"]).compile().joint("elbow").range, [-2*np.pi, 2*np.pi], atol=1e-5)

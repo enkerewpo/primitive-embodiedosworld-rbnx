@@ -5,7 +5,7 @@ package:
   description: "Arm of a simulated robot: state, joint commands and timed trajectories."
   tags: [primitive, simulation, embodiedosworld, arm]
   maintainers:
-    - wheatfox <wheatfox17@icloud.com>
+    - enkerewpo <enkerewpo@users.noreply.github.com>
   license: Apache-2.0
 build: bash scripts/build.sh
 start: bash scripts/start.sh arm

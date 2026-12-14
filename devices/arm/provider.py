@@ -105,8 +105,12 @@ def command(message):
 
 
 def status(name):
+    """A heavy arm swings for a moment after the controller is done, so a run only succeeds once the arm rests."""
     run = runs.get(name)
-    return dict(state="NOT_FOUND", message="") if run is None else dict(state=run["state"], message=run["message"])
+    if run is None:
+        return dict(state="NOT_FOUND", message="")
+    swings = run["state"] == "SUCCEEDED" and active is None and not rests()
+    return dict(state="RUNNING" if swings else run["state"], message=run["message"])
 
 
 def stop():

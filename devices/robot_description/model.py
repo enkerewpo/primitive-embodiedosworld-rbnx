@@ -26,6 +26,18 @@ def surround(urdf, boxes):
     return ET.tostring(robot, encoding="unicode")
 
 
+def bound(urdf):
+    """Planners read the range of every joint, so one that turns without end gets a full turn both ways."""
+    robot = ET.fromstring(urdf)
+    for joint in robot.iter("joint"):
+        if joint.get("type") == "continuous":
+            joint.set("type", "revolute")
+            limit = joint.find("limit")
+            (ET.SubElement(joint, "limit", effort="1000", velocity="10") if limit is None else limit).attrib.update(
+                lower=f"{-2*np.pi:.6f}", upper=f"{2*np.pi:.6f}")
+    return ET.tostring(robot, encoding="unicode")
+
+
 def touching(model, data):
     mujoco.mj_forward(model, data)
     return {tuple(sorted((model.geom(c.geom1).name, model.geom(c.geom2).name)))
@@ -39,7 +51,7 @@ def describe(urdf, srdf, joints, names, *, tool_frame, boxes, speed, acceleratio
     SRDF text names the links that never touch. Two parts may also touch if they do so now. Nothing may touch the
     surroundings.
     """
-    xml = surround(urdf, boxes)
+    xml = surround(bound(urdf), boxes)
     spec = mujoco.MjSpec.from_string(xml)
     spec.body(tool_frame).add_site(name="tool")  # The planner adds one too, which keeps this frame from merging away.
     model = spec.compile()

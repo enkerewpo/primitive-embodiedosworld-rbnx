@@ -5,7 +5,7 @@ package:
   description: "RGB-D camera of a simulated robot."
   tags: [primitive, simulation, embodiedosworld, camera]
   maintainers:
-    - wheatfox <wheatfox17@icloud.com>
+    - enkerewpo <enkerewpo@users.noreply.github.com>
   license: Apache-2.0
 build: bash scripts/build.sh
 start: bash scripts/start.sh camera

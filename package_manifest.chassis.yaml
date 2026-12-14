@@ -5,7 +5,7 @@ package:
   description: "Base of a simulated robot: velocity, odometry and short moves."
   tags: [primitive, simulation, embodiedosworld, chassis]
   maintainers:
-    - wheatfox <wheatfox17@icloud.com>
+    - enkerewpo <enkerewpo@users.noreply.github.com>
   license: Apache-2.0
 build: bash scripts/build.sh
 start: bash scripts/start.sh chassis
