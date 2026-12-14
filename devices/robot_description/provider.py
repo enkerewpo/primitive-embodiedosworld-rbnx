@@ -1,11 +1,12 @@
 """Robot description, taken from the simulation itself."""
 import asyncio
 import json
+import time
 
 from robonix_api import Err, Ok
 
 from devices.robot_description.model import describe
-from devices.runtime import WAIT, await_topic, device, read
+from devices.runtime import WAIT, device, read
 
 provider = device("robot_description")
 BASE = "robonix/primitive/robot_description/"
@@ -38,13 +39,15 @@ def initialize(config):
             if set(box) != {"name", "center_m", "size_m"} or len(box["center_m"]) != 3 or len(box["size_m"]) != 3:
                 raise ValueError("Each of the surroundings needs name, center_m [x, y, z] and size_m [x, y, z]")
         for key, topic, kind, qos in (
-                ("urdf", "/robot_description", "String", "transient_local"), ("joints", "/joint_states", "JointState", "reliable"),
+                ("urdf", "/robot_description", "String", "latched"), ("joints", "/joint_states", "JointState", "reliable"),
                 ("arm", settings["controller"]+"/controller_state", JointTrajectoryControllerState, "reliable")):
             provider.create_subscription(BASE+key, topic=topic, msg_type=kind, qos=qos, declare=False,
                                          callback=lambda m, key=key: seen.update({key: m}))
-        for topic, kind in (("/joint_states", "JointState"),
-                            (settings["controller"]+"/controller_state", JointTrajectoryControllerState)):
-            await_topic(provider, topic, kind, settings["wait_s"])
+        end = time.monotonic()+settings["wait_s"]
+        while len(seen) < 3:
+            if time.monotonic() > end:
+                raise ValueError(f"Only {', '.join(seen) or 'nothing'} arrived. Is the simulation running?")
+            time.sleep(.1)
     except ValueError as error:
         return Err(str(error))
     return Ok()
