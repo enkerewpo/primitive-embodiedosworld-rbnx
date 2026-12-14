@@ -22,6 +22,6 @@ for name, place in PLACES.items():
     state, detail = client.navigate(*place)
     if state != "SUCCEEDED":
         raise RuntimeError(f"{name}: {state}, {detail}")
-    pictures[name] = Image.open(BytesIO(client.call("primitive/camera/snapshot", provider="head_camera").data))
+    pictures[name] = Image.open(BytesIO(client.call("primitive/camera/snapshot", provider="head_camera").image.data))
     here = client.call("service/map/get_pose")
     print(f"{name}: picture taken at x {here.x:.2f}, y {here.y:.2f}", flush=True)
