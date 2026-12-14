@@ -14,7 +14,7 @@ Robonix 服务         建图、导航、机械臂、自定义服务
 EmbodiedOSWorld      ROS 2 桥接、仿真、记录与评分
 ```
 
-EmbodiedOSWorld 不依赖 Robonix，二者之间的适配代码全部位于本仓库。
+EmbodiedOSWorld 不依赖 Robonix，二者之间的适配代码全部位于本仓库。各项服务在图书馆、街道和桌面场景中的[实测结果](https://embodiedos.world/zh/robonix-services.html)见官网。
 
 ## 环境要求
 

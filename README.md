@@ -14,7 +14,7 @@ this package         one provider for each device
 EmbodiedOSWorld      ROS 2 bridge, simulation, recording and score
 ```
 
-EmbodiedOSWorld knows nothing of Robonix. Everything that ties the two together is in this repository.
+EmbodiedOSWorld knows nothing of Robonix. Everything that ties the two together is in this repository. The website shows [measured runs](https://embodiedos.world/robonix-services.html) of the services in a library, on a street and at a table. [Measured runs](https://embodiedos.world/robonix-services) of the services indoors, on a street and at a table are on the website.
 
 ## Before you start
 
