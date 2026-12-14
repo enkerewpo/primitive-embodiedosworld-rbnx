@@ -1,4 +1,5 @@
-"""Call the capabilities of a running deployment by contract. A request is a dictionary, and the answer has the fields of the contract."""
+"""Call the capabilities of a running deployment by contract. A request is a dictionary, and the answer has the fields
+of the contract."""
 import json
 import math
 import time
@@ -8,10 +9,12 @@ from robonix_api import ATLAS
 
 def connect(contract, provider=None):
     contract = f"robonix/{contract}"
-    found = [p.id for p in ATLAS.query(contract_id=contract, transport="mcp") if provider in (None, p.id)]
-    if not found:
-        raise RuntimeError(f"Nothing offers {contract}")
-    return ATLAS.connect_channel(consumer_id="client", provider_id=found[0], contract_id=contract, transport="mcp")
+    for transport in ("mcp", "grpc"):
+        for found in ATLAS.query(contract_id=contract, transport=transport):
+            if provider in (None, found.id):
+                return ATLAS.connect_channel(consumer_id="client", provider_id=found.id, contract_id=contract,
+                                             transport=transport)
+    raise RuntimeError(f"Nothing offers {contract}")
 
 
 def call(contract, request=None, provider=None, timeout=60):

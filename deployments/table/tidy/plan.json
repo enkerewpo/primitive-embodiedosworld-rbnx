@@ -1,0 +1,10 @@
+{
+  "op": "sequence",
+  "description": "Put both blocks into the basket",
+  "children": [
+    {"op": "do", "description": "Find the blocks and the basket", "cap": "executor.run_python", "args": {"file": "look.py"}},
+    {"op": "do", "description": "Put the blue block into the basket", "cap": "executor.run_python", "args": {"code": "put(\"blue\")"}},
+    {"op": "do", "description": "Put the yellow block into the basket", "cap": "executor.run_python", "args": {"code": "put(\"yellow\")"}},
+    {"op": "do", "description": "Look again", "cap": "executor.run_python", "args": {"code": "found = look()\nassert all(inside(found[c], found[\"basket\"]) for c in COLORS), \"A block is not in the basket\""}}
+  ]
+}
