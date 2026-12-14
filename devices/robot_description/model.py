@@ -1,12 +1,11 @@
 """The model that a motion planner needs: robot, limits, contacts that are fine, and what stands around the robot."""
+from itertools import product
 import xml.etree.ElementTree as ET
 
 import mujoco
 import numpy as np
 
 PRECISE = .0005     # m; deeper contacts count
-SAMPLES = 100
-ALWAYS = .95
 
 
 def surround(urdf, boxes):
@@ -33,11 +32,12 @@ def touching(model, data):
             for c in data.contact if c.dist < -PRECISE}
 
 
-def describe(urdf, joints, names, *, tool_frame, boxes, speed, acceleration):
+def describe(urdf, srdf, joints, names, *, tool_frame, boxes, speed, acceleration):
     """`joints` holds the present position of every joint, and `names` the joints that the planner moves.
 
-    The collision shapes are simpler than the robot, so some neighbors always overlap. Two parts may touch if they do
-    so now, or in almost every posture of the arm. Nothing may touch the surroundings.
+    The collision shapes are a little larger than the robot, so neighbors overlap where the robot itself does not. The
+    SRDF text names the links that never touch. Two parts may also touch if they do so now. Nothing may touch the
+    surroundings.
     """
     xml = surround(urdf, boxes)
     spec = mujoco.MjSpec.from_string(xml)
@@ -47,14 +47,13 @@ def describe(urdf, joints, names, *, tool_frame, boxes, speed, acceleration):
     for name, value in joints.items():
         data.qpos[model.joint(name).qposadr[0]] = value
     present = data.qpos.copy()
-    allowed, counts = touching(model, data), {}
-    ranges, random = np.array([model.joint(n).range for n in names]), np.random.default_rng(0)
-    for _ in range(SAMPLES):
-        for name, value in zip(names, random.uniform(*ranges.T)):
-            data.qpos[model.joint(name).qposadr[0]] = value
-        for pair in touching(model, data):
-            counts[pair] = counts.get(pair, 0)+1
-    allowed |= {pair for pair, n in counts.items() if n >= ALWAYS*SAMPLES}
+    allowed, shapes = touching(model, data), {}
+    for link in ET.fromstring(urdf).iter("link"):
+        shapes[link.get("name")] = [shape.get("name") for use in ("visual", "collision") for shape in link.iter(use)]
+    known = {model.geom(i).name for i in range(model.ngeom)}
+    for pair in ET.fromstring(srdf).iter("disable_collisions"):
+        allowed |= {tuple(sorted(both)) for both in product(shapes[pair.get("link1")], shapes[pair.get("link2")])
+                    if known.issuperset(both)}
     around = {f"{box['name']}_{use}" for box in boxes for use in ("collision", "visual")}
     return dict(format="urdf", xml=xml, collision_model_complete=True, joint_names=list(names), tip_link=tool_frame,
                 tool_offset_m=[0, 0, 0], velocity_limits=[speed]*len(names),

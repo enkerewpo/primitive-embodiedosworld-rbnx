@@ -21,7 +21,7 @@ async def model(_request: Empty_Request) -> Empty_Response:
     try:
         joints = dict(zip(seen["joints"].name, seen["joints"].position))
         result = await asyncio.to_thread(
-            describe, seen["urdf"].data, joints, list(seen["arm"].joint_names), tool_frame=settings["tool_frame"],
+            describe, seen["urdf"].data, seen["srdf"].data, joints, list(seen["arm"].joint_names), tool_frame=settings["tool_frame"],
             boxes=settings["surroundings"], speed=settings["max_velocity_rad_s"],
             acceleration=settings["max_acceleration_rad_s2"])
         return Empty_Response(ok=True, message="", result_json=json.dumps(result, allow_nan=False))
@@ -39,12 +39,14 @@ def initialize(config):
             if set(box) != {"name", "center_m", "size_m"} or len(box["center_m"]) != 3 or len(box["size_m"]) != 3:
                 raise ValueError("Each of the surroundings needs name, center_m [x, y, z] and size_m [x, y, z]")
         for key, topic, kind, qos in (
-                ("urdf", "/robot_description", "String", "latched"), ("joints", "/joint_states", "JointState", "reliable"),
+                ("urdf", "/robot_description", "String", "latched"),
+                ("srdf", "/robot_description_semantic", "String", "latched"),
+                ("joints", "/joint_states", "JointState", "reliable"),
                 ("arm", settings["controller"]+"/controller_state", JointTrajectoryControllerState, "reliable")):
             provider.create_subscription(BASE+key, topic=topic, msg_type=kind, qos=qos, declare=False,
                                          callback=lambda m, key=key: seen.update({key: m}))
         end = time.monotonic()+settings["wait_s"]
-        while len(seen) < 3:
+        while len(seen) < 4:
             if time.monotonic() > end:
                 raise ValueError(f"Only {', '.join(seen) or 'nothing'} arrived. Is the simulation running?")
             time.sleep(.1)

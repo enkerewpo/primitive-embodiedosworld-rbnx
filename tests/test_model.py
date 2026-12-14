@@ -18,9 +18,11 @@ ARM = """<robot name="two">
   <joint name="tool" type="fixed"><parent link="lower"/><child link="tcp"/><origin xyz="0 0 .3"/></joint>
 </robot>"""
 
+APART = '<robot name="two"><disable_collisions link1="base_link" link2="upper" reason="Never"/></robot>'
+
 
 def test_the_planner_sees_the_table_and_nothing_else():
-    d = describe(ARM, dict(shoulder=.1, elbow=.2), ["shoulder", "elbow"], tool_frame="tcp", speed=1., acceleration=2.,
+    d = describe(ARM, APART, dict(shoulder=.1, elbow=.2), ["shoulder", "elbow"], tool_frame="tcp", speed=1., acceleration=2.,
                  boxes=[dict(name="table", center_m=[.5, 0, .1], size_m=[.4, .4, .1])])
     spec = mujoco.MjSpec.from_string(d["xml"])
     spec.body(d["tip_link"]).add_site(name="planning_tcp")
