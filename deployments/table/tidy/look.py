@@ -2,11 +2,10 @@
 from code_tools import robot
 import numpy as np
 from PIL import Image
-from scipy import ndimage
 
 import client
 
-COLORS = dict(blue=(.1, .3, .8), yellow=(.95, .75, .1))
+COLORS = dict(blue=(.1, .3, .8), yellow=(.95, .75, .1), basket=(.63, .43, .28))
 TABLE = .05                                 # m, height of the table top
 AREA = np.array([[.28, -.35], [.74, .35]])  # m, its corners
 DOWN = client.arm("inspect")["pose"]["quaternion_xyzw"]
@@ -22,9 +21,7 @@ def look():
     found = {}
     for name, wanted in COLORS.items():
         wanted = np.array(wanted)/max(wanted)
-        found[name] = points[stands & (np.abs(color-wanted).max(-1) < .25)]
-    parts, count = ndimage.label(stands)
-    found["basket"] = points[parts == 1+np.argmax(ndimage.sum(stands, parts, range(1, count+1)))]
+        found[name] = points[stands & (np.abs(color-wanted).max(-1) < .2)]
     for name, p in found.items():
         if len(p) < 30:
             raise RuntimeError(f"The camera does not see the {name}")
@@ -49,7 +46,7 @@ def put(name):
     client.call("primitive/gripper/open", {})
     go(x, y, TABLE+.17)
     go(x, y, TABLE+.025, "linear")
-    grip = client.call("primitive/gripper/grip", {"force_n": 20.})
+    client.call("primitive/gripper/grip", {"relative_effort": .5})
     go(x, y, TABLE+.2, "linear")
     go(basket[0], basket[1]+(.03 if name == "yellow" else -.03), TABLE+.2)
     go(basket[0], basket[1]+(.03 if name == "yellow" else -.03), TABLE+.11, "linear")
