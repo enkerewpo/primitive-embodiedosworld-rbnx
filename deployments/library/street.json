@@ -1,7 +1,8 @@
 {
-  "across the street": [0.0, 4.9, 1.57],
-  "cafe": [12.5, 7.2, 0.0],
-  "parcel locker": [8.5, 10.4, 1.57],
+  "across the street": [0.0, 4.9, 0.0],
+  "garden path": [9.4, 7.0, 0.0],
+  "cafe": [12.5, 7.2, 1.57],
+  "parcel locker": [8.6, 10.4, 1.57],
   "office door": [0.0, 9.6, 1.57],
   "office lobby": [0.6, 13.6, 1.57]
 }

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Start the simulation and its ROS 2 bridge: sim/start.sh <episode.json> [camera ...]
+# EOW_POINTS=false leaves out the 3D lidar, which is slow in a large outdoor scene.
 # Set EOW_HOME to a checkout of EmbodiedOSWorld, or EOW_ADDRESS=host:port if `eow serve` already runs elsewhere.
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -36,5 +37,5 @@ fi
 docker run --rm --init --name eow_ros2 --network host --ipc host -e ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-0}" \
   -e RMW_IMPLEMENTATION="${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}" "$image" bash -c "
     source /eow/ros2/install/setup.bash
-    exec ros2 launch embodiedosworld_ros2 bridge.launch.py address:=$address rate:=${EOW_RATE:-1.0} cameras:=\"$cameras\"" &
+    exec ros2 launch embodiedosworld_ros2 bridge.launch.py address:=$address rate:=${EOW_RATE:-1.0} points:=${EOW_POINTS:-true} cameras:=\"$cameras\"" &
 wait $!  # in the background, so that a signal ends it at once
