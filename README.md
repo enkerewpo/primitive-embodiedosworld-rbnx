@@ -138,7 +138,7 @@ An [episode file](https://embodiedos.world/recording) names the robot and the sc
 | Variable of `sim/start.sh` | Meaning |
 | --- | --- |
 | `EOW_HOME` | Where EmbodiedOSWorld is, if it is not next to this repository |
-| `EOW_ADDRESS` | `host:port` of an `eow serve` that runs elsewhere, such as on a Mac or a Windows computer |
+| `EOW_ADDRESS` | `host:port` of an `eow serve` that runs elsewhere. It listens on its own machine only, so reach it through a tunnel such as `ssh -L` |
 | `EOW_RATE` | Simulated seconds for each real second, at most. The default is 1 |
 | `EOW_POINTS` | `false` leaves out the 3D lidar, which is slow in a large outdoor scene |
 | `EOW_RUNS` | Where the recordings go |
@@ -161,7 +161,7 @@ The outdoor localization and navigation services of Robonix ask for contracts th
 ## Tests
 
 ```sh
-uv run --with pytest --with numpy --with scipy --with mujoco==3.17.0 pytest tests
+uv run --with pytest --with numpy --with scipy --with mujoco==3.17.0 python -m pytest tests
 ```
 
 [Apache License 2.0](LICENSE)

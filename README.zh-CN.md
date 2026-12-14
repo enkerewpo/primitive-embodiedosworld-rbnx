@@ -138,7 +138,7 @@ service:
 | `sim/start.sh` 的环境变量 | 含义 |
 | --- | --- |
 | `EOW_HOME` | EmbodiedOSWorld 的路径，仅在两个仓库不在同一目录时需要 |
-| `EOW_ADDRESS` | 已在其他计算机（如 macOS 或 Windows）上运行的 `eow serve` 地址，格式为 `host:port` |
+| `EOW_ADDRESS` | 已在别处运行的 `eow serve` 地址，格式为 `host:port`。该服务仅监听本机，跨机访问须经由 `ssh -L` 等隧道 |
 | `EOW_RATE` | 仿真速度上限，即每秒现实时间对应的仿真秒数，默认为 1 |
 | `EOW_POINTS` | 设为 `false` 时关闭三维激光雷达。该传感器在大型室外场景中开销较大 |
 | `EOW_RUNS` | 仿真记录的保存目录 |
@@ -161,7 +161,7 @@ Robonix 的室外定位与室外导航服务依赖尚未合入主分支的能力
 ## 测试
 
 ```sh
-uv run --with pytest --with numpy --with scipy --with mujoco==3.17.0 pytest tests
+uv run --with pytest --with numpy --with scipy --with mujoco==3.17.0 python -m pytest tests
 ```
 
 [Apache License 2.0](LICENSE)
