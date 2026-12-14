@@ -7,9 +7,9 @@ import time
 from robonix_api import ATLAS
 
 
-def connect(contract, provider=None):
+def connect(contract, provider=None, transports=("mcp", "grpc")):
     contract = f"robonix/{contract}"
-    for transport in ("mcp", "grpc"):
+    for transport in transports:
         for found in ATLAS.query(contract_id=contract, transport=transport):
             if provider in (None, found.id):
                 return ATLAS.connect_channel(consumer_id="client", provider_id=found.id, contract_id=contract,

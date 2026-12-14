@@ -38,7 +38,7 @@ def add(tree):
 root = add(json.loads(path.read_text(encoding="utf-8")))
 plan = dict(plan_id=str(uuid.uuid4()), session_id=str(uuid.uuid4()), round=0, nodes=nodes, root_index=root)
 rows, begin, failed = [], time.monotonic(), True
-channel = client.connect("system/executor/execute")
+channel = client.connect("system/executor/execute", transports=["grpc"])
 for reply in channel.call(dict(plan=plan), timeout=600):
     event = reply.event
     if event.event_kind == 2:
