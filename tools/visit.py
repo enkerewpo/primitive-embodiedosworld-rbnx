@@ -49,6 +49,6 @@ for name, (x, y, yaw) in places.items():
     time.sleep(1)
     pose = client.call("service/map/get_pose")
     rows.append(dict(place=name, goal=[x, y, yaw], state=state, detail=detail, start_s=begin, end_s=now(),
-                     reported=[pose["x"], pose["y"], pose["theta"]]))
+                     reported=[pose.x, pose.y, pose.theta]))
     print(f"{name:20} {state:10} {now()-begin:6.1f} s  {detail}", flush=True)
 (output/"results.json").write_text(json.dumps(dict(map=save_map(), drives=rows), indent=2)+"\n")

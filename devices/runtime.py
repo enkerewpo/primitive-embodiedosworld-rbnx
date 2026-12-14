@@ -2,16 +2,30 @@
 import os
 from pathlib import Path
 
+from mcp.server.fastmcp import FastMCP
 from robonix_api import Primitive
 
 ROOT = Path(__file__).resolve().parents[1]
 WAIT = 90.  # seconds for the first message of a sensor
 
 
+class PlainAnswers(FastMCP):
+    """Answer with JSON text only.
+
+    The library would add the answer a second time, wrapped in "result". The arm manipulation service reads that one
+    first and expects it unwrapped.
+    """
+
+    def add_tool(self, fn, **options):
+        super().add_tool(fn, **{**options, "structured_output": False})
+
+
 def device(name):
     """The provider of one device. A deployment may run several of a kind, each under its own name."""
-    return Primitive(id=os.environ.get("RBNX_INSTANCE_NAME", name), namespace=f"robonix/primitive/{name}",
-                     pkg_root=ROOT/"devices"/name)
+    provider = Primitive(id=os.environ.get("RBNX_INSTANCE_NAME", name), namespace=f"robonix/primitive/{name}",
+                         pkg_root=ROOT/"devices"/name)
+    provider.use_mcp_app(PlainAnswers(provider.id, host=os.environ.get("ROBONIX_PROVIDER_BIND_HOST", "0.0.0.0")))
+    return provider
 
 
 def read(config, **defaults):

@@ -1,4 +1,4 @@
-"""Call the capabilities of a running deployment by contract. Each request and answer is a dictionary."""
+"""Call the capabilities of a running deployment by contract. A request is a dictionary, and the answer has the fields of the contract."""
 import json
 import math
 import time
@@ -26,9 +26,9 @@ def arm(operation, timeout=180, **request):
     """Call the arm manipulation service. A motion returns when it has ended."""
     def ask(name, body):
         answer = call(f"service/arm_manipulation/{name}", {"request_json": json.dumps(body)})
-        if not answer["ok"]:
-            raise RuntimeError(f"{name}: {answer['message']}")
-        return json.loads(answer["result_json"])
+        if not answer.ok:
+            raise RuntimeError(f"{name}: {answer.message}")
+        return json.loads(answer.result_json)
 
     result = ask(operation, request)
     end = time.monotonic()+timeout
@@ -47,16 +47,16 @@ def navigate(x, y, yaw, timeout=300):
     channel = connect("service/navigation/navigate")
     try:
         started = channel.call({"goal": goal}, timeout=60)
-        if not started["accepted"]:
-            return "REJECTED", started["detail"]
+        if not started.accepted:
+            return "REJECTED", started.detail
         end = time.monotonic()+timeout
         while True:
             status = channel.status()
-            if status["state"] not in ("PENDING", "RUNNING"):
-                return status["state"], status["detail"]
+            if status.state not in ("PENDING", "RUNNING"):
+                return status.state, status.detail
             if time.monotonic() > end:
                 channel.cancel()
-                return "TIMEOUT", status["detail"]
+                return "TIMEOUT", status.detail
             time.sleep(.5)
     finally:
         channel.close()
