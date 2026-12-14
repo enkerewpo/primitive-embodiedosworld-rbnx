@@ -1,0 +1,50 @@
+urdf:
+  path: ./panda.urdf
+  root_link: base_link
+  model_name: panda
+
+robot:
+  id: eow_panda
+  display_name: "Panda in EmbodiedOSWorld"
+  family: manipulator
+  root_part: base
+  exports:
+    - provider_id: arm_manipulation
+      capabilities:
+        - { path: robonix/service/arm_manipulation/move_to_named, description: "Move the arm to the posture home." }
+        - { path: robonix/service/arm_manipulation/move_to_pose, description: "Move the tool to a pose in base_link." }
+        - { path: robonix/service/arm_manipulation/status, description: "Report how the motion goes." }
+  components:
+    - id: table_camera
+      type: rgbd_camera
+      urdf_link: base_link
+      exports:
+        - provider_id: table_camera
+          capabilities:
+            - { path: robonix/primitive/camera/snapshot, description: "Picture of the worktable." }
+            - { path: robonix/primitive/camera/depth_snapshot, description: "Depth picture of the worktable." }
+    - id: arm
+      type: arm
+      urdf_link: link7
+      exports:
+        - provider_id: arm
+          capabilities:
+            - { path: robonix/primitive/arm/joint_states, description: "Measured joints." }
+            - { path: robonix/primitive/arm/end_pose, description: "Measured pose of the tool in base_link." }
+    - id: gripper
+      type: gripper
+      urdf_link: tcp
+      exports:
+        - provider_id: gripper
+          capabilities:
+            - { path: robonix/primitive/gripper/open, description: "Open the fingers." }
+            - { path: robonix/primitive/gripper/grip, description: "Close the fingers until they hold something." }
+            - { path: robonix/primitive/gripper/state, description: "Width, and whether something is held." }
+
+description:
+  summary: "A simulated Panda arm at a worktable, with cameras above the table and on the wrist."
+  can_do:
+    - "Move the arm along planned paths, and grip things on the table."
+    - "Take pictures."
+  cannot_do:
+    - "Leave its table."

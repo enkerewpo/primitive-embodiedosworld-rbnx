@@ -1,0 +1,16 @@
+# What the arm manipulation service has to know about this arm. All poses are in base_link.
+frame_id: base_link
+motion_backend: model_trajectory
+calibration_path: config/camera.json
+ready_pose_path: config/home.json
+place_locations_path: config/places.json
+named_poses:
+  home: ready
+workspace_m:
+  min: [0.2, -0.5, 0.06]
+  max: [0.75, 0.5, 0.8]
+maximum_speed_scale: 1.0
+motion_timeout_s: 60
+planning_timeout_s: 10
+position_tolerance_m: 0.005
+orientation_tolerance_deg: 2

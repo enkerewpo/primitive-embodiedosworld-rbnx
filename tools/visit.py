@@ -52,3 +52,4 @@ for name, (x, y, yaw) in places.items():
                      reported=[pose.x, pose.y, pose.theta]))
     print(f"{name:20} {state:10} {now()-begin:6.1f} s  {detail}", flush=True)
 (output/"results.json").write_text(json.dumps(dict(map=save_map(), drives=rows), indent=2)+"\n")
+RosBackend.get().shutdown()
