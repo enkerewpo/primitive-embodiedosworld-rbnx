@@ -1,4 +1,6 @@
 """Find colored blocks and a basket with the camera, and put one into the other. All positions are in base_link."""
+import time
+
 from code_tools import robot
 import numpy as np
 from PIL import Image
@@ -13,7 +15,14 @@ DOWN = client.arm("inspect")["pose"]["quaternion_xyzw"]
 
 def look():
     client.arm("move_to_named", pose_name="home", speed_scale=.8)  # out of the picture
-    rgb, depth, k, camera = robot.get_rgbd("external_optical_frame")
+    for attempt in range(5):
+        time.sleep(1.2)  # The camera takes one picture a second, and the last one may still show the arm.
+        try:
+            rgb, depth, k, camera = robot.get_rgbd("external_optical_frame")
+            break
+        except RuntimeError:  # A new picture came while the parts of the last one were on their way.
+            if attempt == 4:
+                raise
     v, u = np.indices(depth.shape)
     points = np.stack(((u-k[0, 2])*depth/k[0, 0], (v-k[1, 2])*depth/k[1, 1], depth), -1)@camera[:3, :3].T+camera[:3, 3]
     stands = ((points[..., 2] > TABLE+.01) & (points[..., 2] < TABLE+.12)
