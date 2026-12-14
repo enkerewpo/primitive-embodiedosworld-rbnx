@@ -1,0 +1,9 @@
+{
+  "op": "sequence",
+  "description": "Go around the library and bring back pictures",
+  "children": [
+    {"op": "do", "description": "Fold the arm for driving", "cap": "executor.run_python", "args": {"code": "import client\nprint(client.arm(\"move_to_named\", pose_name=\"drive\", speed_scale=.6)[\"state\"])"}},
+    {"op": "do", "description": "Visit the places and take a picture at each", "cap": "executor.run_python", "args": {"file": "round.py", "wait_seconds": 120}},
+    {"op": "do", "description": "Put the pictures on one sheet", "cap": "executor.run_python", "args": {"code": "sheet()"}}
+  ]
+}
