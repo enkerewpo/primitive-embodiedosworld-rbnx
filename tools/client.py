@@ -7,13 +7,13 @@ import time
 from robonix_api import ATLAS
 
 
-def connect(contract, provider=None, transports=("mcp", "grpc")):
+def connect(contract, provider=None):
     contract = f"robonix/{contract}"
-    for transport in transports:
-        for found in ATLAS.query(contract_id=contract, transport=transport):
-            if provider in (None, found.id):
-                return ATLAS.connect_channel(consumer_id="client", provider_id=found.id, contract_id=contract,
-                                             transport=transport)
+    for transport in ("mcp", "grpc"):
+        for found in ATLAS.find_capability(contract_id=contract, transport=transport):
+            if provider in (None, found.provider_id):
+                return ATLAS.connect_channel(consumer_id="client", provider_id=found.provider_id,
+                                             contract_id=contract, transport=transport)
     raise RuntimeError(f"Nothing offers {contract}")
 
 

@@ -5,6 +5,7 @@ tools/run_plan.py <plan.json> [output.json]
 The plan is written as Pilot writes it: a tree of "sequence", "parallel" and "do". A "file" among the arguments of a
 step stands for the code in that file, next to the plan.
 """
+import base64
 import json
 from pathlib import Path
 import sys
@@ -38,7 +39,7 @@ def add(tree):
 root = add(json.loads(path.read_text(encoding="utf-8")))
 plan = dict(plan_id=str(uuid.uuid4()), session_id=str(uuid.uuid4()), round=0, nodes=nodes, root_index=root)
 rows, begin, failed = [], time.monotonic(), True
-channel = client.connect("system/executor/execute", transports=["grpc"])
+channel = client.connect("system/executor/execute")
 for event in channel.call(plan, timeout=600):
     if event.event_kind == 2:
         failed = event.plan_complete.any_failed
@@ -46,8 +47,14 @@ for event in channel.call(plan, timeout=600):
     state = event.node_state
     if event.event_kind != 1 or not nodes[state.node_index].get("call"):
         continue
+    output = state.leaf_result.output
+    if output.startswith("{"):
+        output = json.loads(output)
+        if output.get("image_base64") and len(sys.argv) > 2:
+            Path(sys.argv[2]).with_suffix(f".{len(rows)}.png").write_bytes(base64.b64decode(output["image_base64"]))
+        output = output.get("stdout", "")
     row = dict(seconds=round(time.monotonic()-begin, 1), step=state.description, state=STATES[state.state],
-               output=state.leaf_result.output, error=state.leaf_result.error)
+               output=output.strip(), error=state.leaf_result.error)
     rows.append(row)
     print(f"{row['seconds']:6} s  {row['state']:10} {row['step']}", flush=True)
     for text in filter(None, (row["output"], row["error"])):
