@@ -23,11 +23,5 @@ capabilities:
     transport: mcp
   - name: robonix/primitive/camera/depth_snapshot
     transport: mcp
-  - name: robonix/primitive/camera/rgb
-    transport: grpc
-  - name: robonix/primitive/camera/depth
-    transport: grpc
-  - name: robonix/primitive/camera/intrinsics
-    transport: grpc
   - name: robonix/primitive/camera/extrinsics
     transport: grpc
