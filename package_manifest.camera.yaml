@@ -11,7 +11,8 @@ build: bash scripts/build.sh
 start: bash scripts/start.sh camera
 stop: bash scripts/stop.sh camera
 capabilities:
-  - name: robonix/primitive/camera/driver
+  - name: robonix/lifecycle/driver
+    transport: grpc
   - name: robonix/primitive/camera/rgb
     transport: ros2
   - name: robonix/primitive/camera/depth

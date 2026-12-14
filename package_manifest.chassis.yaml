@@ -11,7 +11,8 @@ build: bash scripts/build.sh
 start: bash scripts/start.sh chassis
 stop: bash scripts/stop.sh chassis
 capabilities:
-  - name: robonix/primitive/chassis/driver
+  - name: robonix/lifecycle/driver
+    transport: grpc
   - name: robonix/primitive/chassis/move
     transport: grpc
   - name: robonix/primitive/chassis/odom

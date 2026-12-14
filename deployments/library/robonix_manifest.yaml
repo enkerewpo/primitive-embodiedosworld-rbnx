@@ -74,7 +74,7 @@ service:
       sensor_providers:
         lidar2d: lidar
         odom: chassis
-  - name: navigation
+  - name: nav2          # the package registers under this name
     url: https://github.com/syswonder/service-navigation-rbnx
     branch: main
     config:

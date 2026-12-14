@@ -11,7 +11,8 @@ build: bash scripts/build.sh
 start: bash scripts/start.sh robot_description
 stop: bash scripts/stop.sh robot_description
 capabilities:
-  - name: robonix/primitive/robot_description/driver
+  - name: robonix/lifecycle/driver
+    transport: grpc
   - name: robonix/primitive/robot_description/model
     path: capabilities/robot_description_model.v1.toml
     transport: mcp

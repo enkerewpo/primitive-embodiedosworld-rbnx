@@ -11,7 +11,8 @@ build: bash scripts/build.sh
 start: bash scripts/start.sh arm
 stop: bash scripts/stop.sh arm
 capabilities:
-  - name: robonix/primitive/arm/driver
+  - name: robonix/lifecycle/driver
+    transport: grpc
   - name: robonix/primitive/arm/joint_states
     transport: ros2
   - name: robonix/primitive/arm/end_pose

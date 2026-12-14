@@ -11,7 +11,8 @@ build: bash scripts/build.sh
 start: bash scripts/start.sh lidar
 stop: bash scripts/stop.sh lidar
 capabilities:
-  - name: robonix/primitive/lidar/driver
+  - name: robonix/lifecycle/driver
+    transport: grpc
   - name: robonix/primitive/lidar/lidar
     transport: ros2
   - name: robonix/primitive/lidar/lidar3d

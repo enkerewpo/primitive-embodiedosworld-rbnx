@@ -11,6 +11,7 @@ build: bash scripts/build.sh
 start: bash scripts/start.sh imu
 stop: bash scripts/stop.sh imu
 capabilities:
-  - name: robonix/primitive/imu/driver
+  - name: robonix/lifecycle/driver
+    transport: grpc
   - name: robonix/primitive/imu/imu
     transport: ros2

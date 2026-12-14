@@ -15,7 +15,7 @@ robot:
   mass_kg: 72.0
   passable_door_width_m: 0.85
   exports:
-    - provider_id: navigation
+    - provider_id: nav2
       capabilities:
         - { path: robonix/service/navigation/navigate, description: "Drive to a place in the map frame." }
         - { path: robonix/service/navigation/navigate/status, description: "Report how the drive goes." }
