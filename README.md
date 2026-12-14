@@ -14,19 +14,24 @@ this package         one provider for each device
 EmbodiedOSWorld      ROS 2 bridge, simulation, recording and score
 ```
 
-EmbodiedOSWorld knows nothing of Robonix. Everything that ties the two together is in this repository. The website shows [measured runs](https://embodiedos.world/robonix-services.html) of the services in a library, on a street and at a table. [Measured runs](https://embodiedos.world/robonix-services) of the services indoors, on a street and at a table are on the website.
+EmbodiedOSWorld knows nothing of Robonix. Everything that ties the two together is in this repository. The website has [measured runs and RViz recordings](https://embodiedos.world/robonix-services.html) and explains [how to set up an arm, a dog or a base](https://embodiedos.world/robonix-robots.html).
 
 ## Before you start
 
-You need Linux with Docker, [`uv`](https://docs.astral.sh/uv/) and an installed [Robonix](https://github.com/syswonder/robonix) (`rbnx --version` answers). No GPU is needed. Put the two repositories next to each other.
+You need Linux with Docker, [`uv`](https://docs.astral.sh/uv/) and the `dev` branch of [Robonix](https://github.com/syswonder/robonix/tree/dev#command-line). The release 1.1.0 is too old. Put the other two repositories next to each other.
 
 ```sh
+git clone --recursive -b dev https://github.com/syswonder/robonix.git
+(cd robonix && make install)
 git clone https://github.com/enkerewpo/EmbodiedOSWorld.git
 git clone https://github.com/enkerewpo/primitive-embodiedosworld-rbnx.git
 (cd EmbodiedOSWorld && uv sync)
 cd primitive-embodiedosworld-rbnx
 export ROS_DOMAIN_ID=42
+export VLM_BASE_URL=http://127.0.0.1:9/v1 VLM_API_KEY=none VLM_MODEL=none
 ```
+
+Robonix does not start without the address of a model. The examples need no model, so the three `VLM_` variables can hold anything until you give orders in words. Set all four variables in every terminal.
 
 Behind a slow connection, set `PIP_INDEX_URL` to a mirror near you, and `EOW_ROS_IMAGE` to a local ROS 2 Humble image.
 
@@ -43,7 +48,7 @@ TIAGo starts in the lobby of a library that it does not know. The mapping servic
 **2. Start the simulation** in a first terminal. The names after the episode are cameras to add.
 
 ```sh
-EOW_RENDERER=classic sim/start.sh ../EmbodiedOSWorld/examples/ros2/library.episode.json head_camera
+sim/start.sh ../EmbodiedOSWorld/examples/ros2/library.episode.json head_camera
 ```
 
 **3. Start Robonix** in a second terminal, once the first one says that the robot is ready.
@@ -131,7 +136,38 @@ Four things decide whether a service works here.
 
 `deployments/library/config/nav2_params.yaml` holds the settings of Nav2 for TIAGo, and `config/workcell.yaml` those of the arm service. Copy them if your robot differs, and change the outline and the limits.
 
+## Watch it in RViz
+
+`sim/rviz.sh map` shows the map and the global costmap, `sim/rviz.sh robot` the local costmap around the robot, `sim/rviz.sh cloud` the points of the 3D lidar, and `sim/rviz.sh tf` its frames. Add the name of the robot if it is not `tiago`, as in `sim/rviz.sh robot go2`.
+
 ## Another robot or scene
+
+All robots share this repository and its device packages. Each has a folder of settings in `deployments`:
+
+| Robot | Name | Deployment | Services |
+| --- | --- | --- | --- |
+| PAL TIAGo | `tiago` | [`deployments/library`](deployments/library) | Mapping, navigation, arm |
+| Unitree Go2 | `go2` | [`deployments/go2`](deployments/go2) | Mapping, navigation |
+| Unitree Go2 + AgileX PiPER | `go2_piper` | [`deployments/go2_piper`](deployments/go2_piper) | Mapping, navigation, arm |
+| Franka Panda | `panda` | [`deployments/table`](deployments/table) | Arm |
+| Universal Robots UR5e | `ur5e` | [`deployments/ur5e`](deployments/ur5e) | Arm |
+| Kinova Gen3 | `gen3` | [`deployments/gen3`](deployments/gen3) | Arm |
+| UFACTORY xArm7 | `xarm7` | [`deployments/xarm7`](deployments/xarm7) | Arm |
+| AgileX PiPER | `piper` | [`deployments/piper`](deployments/piper) | Arm |
+
+`EOW_ROBOT` takes the place of the robot in an episode. This starts the UR5e at the table:
+
+```sh
+EOW_ROBOT=ur5e sim/start.sh ../EmbodiedOSWorld/examples/ros2/table.episode.json external wrist
+```
+
+`tools/deployment.py` writes a deployment from the simulation, for another robot, another lidar or a robot of your own. The folder has the form of every robot in the [Robonix catalog](https://packages.robonix.ai/robots/), with a `catalog` entry in its manifest:
+
+```sh
+uv run --project ../EmbodiedOSWorld --with pyyaml tools/deployment.py go2 deployments/my_go2 --lidar mid360
+```
+
+`robonix_manifest.mid360.yaml` in `deployments/library` runs TIAGo with a Livox Mid-360, and RTAB-Map with visual loop closure. [Set up a robot for Robonix](https://embodiedos.world/robonix-robots.html) explains every file.
 
 An [episode file](https://embodiedos.world/recording) names the robot and the scene. Copy one from `EmbodiedOSWorld/examples/ros2/`, change `robot` and `scene`, and give its path to `sim/start.sh`. The devices learn the joints, the cameras and the limits from the simulation. Robots with legs take velocity commands too.
 
@@ -139,6 +175,8 @@ An [episode file](https://embodiedos.world/recording) names the robot and the sc
 | --- | --- |
 | `EOW_HOME` | Where EmbodiedOSWorld is, if it is not next to this repository |
 | `EOW_ADDRESS` | `host:port` of an `eow serve` that runs elsewhere. It listens on its own machine only, so reach it through a tunnel such as `ssh -L` |
+| `EOW_RENDERER` | `classic` renders the cameras without a graphics card, with plainer pictures |
+| `EOW_ROBOT`, `EOW_LIDAR` | Robot and 3D lidar (`16-ring` or `mid360`) in place of those in the episode |
 | `EOW_RATE` | Simulated seconds for each real second, at most. The default is 1 |
 | `EOW_POINTS` | `false` leaves out the 3D lidar, which is slow in a large outdoor scene |
 | `EOW_RUNS` | Where the recordings go |

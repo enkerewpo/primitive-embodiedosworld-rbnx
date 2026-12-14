@@ -1,0 +1,104 @@
+# TIAGo in a library with a Livox Mid-360: RTAB-Map builds the map from the 3D lidar and the head camera.
+manifestVersion: 1
+name: embodiedosworld-library-mid360
+
+catalog:
+  name: robonix.robot.pal_robotics.tiago_embodiedosworld_mid360
+  version: 0.1.0
+  description: PAL TIAGo simulated in EmbodiedOSWorld.
+  license: Apache-2.0
+  tags: [robot, deploy, simulation, embodiedosworld, tiago, mapping, navigation, manipulation]
+  maintainers: [enkerewpo <enkerewpo@users.noreply.github.com>]
+
+env:
+  ROS_DOMAIN_ID: "42"
+  RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+
+system:
+  atlas:
+    listen: 127.0.0.1:50051
+  soma:
+    robot_yaml: soma.yaml
+  chronos: {}
+  executor:
+    listen: 127.0.0.1:50062
+  pilot:
+    listen: 127.0.0.1:50071
+    vlm:
+      upstream: ${VLM_BASE_URL}
+      api_key: ${VLM_API_KEY}
+      model: ${VLM_MODEL}
+  liaison:
+    listen: 127.0.0.1:50081
+
+primitive:
+  - name: chassis
+    url: https://github.com/enkerewpo/primitive-embodiedosworld-rbnx
+    branch: main
+    manifest: package_manifest.chassis.yaml
+  - name: lidar
+    url: https://github.com/enkerewpo/primitive-embodiedosworld-rbnx
+    branch: main
+    manifest: package_manifest.lidar.yaml
+  - name: imu
+    url: https://github.com/enkerewpo/primitive-embodiedosworld-rbnx
+    branch: main
+    manifest: package_manifest.imu.yaml
+  - name: head_camera
+    url: https://github.com/enkerewpo/primitive-embodiedosworld-rbnx
+    branch: main
+    manifest: package_manifest.camera.yaml
+    config:
+      camera: head
+  - name: wrist_camera
+    url: https://github.com/enkerewpo/primitive-embodiedosworld-rbnx
+    branch: main
+    manifest: package_manifest.camera.yaml
+    config:
+      camera: wrist
+      streams: false
+  - name: arm
+    url: https://github.com/enkerewpo/primitive-embodiedosworld-rbnx
+    branch: main
+    manifest: package_manifest.arm.yaml
+  - name: gripper
+    url: https://github.com/enkerewpo/primitive-embodiedosworld-rbnx
+    branch: main
+    manifest: package_manifest.gripper.yaml
+    config:
+      max_width_m: 0.08
+  - name: robot_description
+    url: https://github.com/enkerewpo/primitive-embodiedosworld-rbnx
+    branch: main
+    manifest: package_manifest.robot_description.yaml
+
+service:
+  - name: mapping
+    url: https://github.com/syswonder/service-map-rbnx
+    branch: main
+    config:
+      algo: rtabmap
+      use_sim_time: true
+      sensor_providers:
+        lidar3d: lidar
+        rgb: head_camera
+        depth: head_camera
+        odom: chassis
+      occupancy_sources: [lidar]
+      params_file: config/rtabmap_params.yaml
+  - name: nav2          # the package registers under this name
+    url: https://github.com/syswonder/service-navigation-rbnx
+    branch: main
+    config:
+      params_file: config/nav2_params.yaml
+      bt_xml_file: config/navigate.xml
+      use_sim_time: true
+      action_wait_s: 120
+      dynamic_speed:
+        max_linear_speed_mps: 0.5
+        default_percentage: 100
+      provider_ids:
+        map: mapping
+        odom: chassis
+        scan: lidar
+        depth: head_camera

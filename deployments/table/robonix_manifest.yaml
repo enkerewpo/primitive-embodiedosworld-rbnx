@@ -2,6 +2,14 @@
 manifestVersion: 1
 name: embodiedosworld-table
 
+catalog:
+  name: robonix.robot.franka.panda_embodiedosworld
+  version: 0.1.0
+  description: Franka Panda simulated in EmbodiedOSWorld.
+  license: Apache-2.0
+  tags: [robot, deploy, simulation, embodiedosworld, panda, manipulation]
+  maintainers: [enkerewpo <enkerewpo@users.noreply.github.com>]
+
 env:
   ROS_DOMAIN_ID: "42"
   RMW_IMPLEMENTATION: rmw_cyclonedds_cpp

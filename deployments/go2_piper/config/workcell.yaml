@@ -1,0 +1,16 @@
+# Written by tools/deployment.py from the simulation.
+frame_id: base_link
+motion_backend: model_trajectory
+calibration_path: config/camera.json
+ready_pose_path: config/home.json
+place_locations_path: config/places.json
+named_poses: {home: ready}
+workspace_m:
+  min: [-0.6, -0.6, -0.3]
+  max: [0.6, 0.6, 0.96]
+maximum_speed_scale: 1.0
+motion_timeout_s: 120
+planning_timeout_s: 10
+position_tolerance_m: 0.008
+orientation_tolerance_deg: 3
+joint_tolerance_rad: 0.02

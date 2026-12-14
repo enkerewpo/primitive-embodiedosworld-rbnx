@@ -2,6 +2,14 @@
 manifestVersion: 1
 name: embodiedosworld-library
 
+catalog:
+  name: robonix.robot.pal_robotics.tiago_embodiedosworld
+  version: 0.1.0
+  description: PAL TIAGo simulated in EmbodiedOSWorld.
+  license: Apache-2.0
+  tags: [robot, deploy, simulation, embodiedosworld, tiago, mapping, navigation, manipulation]
+  maintainers: [enkerewpo <enkerewpo@users.noreply.github.com>]
+
 env:
   ROS_DOMAIN_ID: "42"
   RMW_IMPLEMENTATION: rmw_cyclonedds_cpp

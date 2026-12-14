@@ -1,0 +1,55 @@
+urdf:
+  path: ./go2.urdf
+  root_link: base_link
+  model_name: go2
+
+robot:
+  id: eow_go2
+  display_name: "Go2 in EmbodiedOSWorld"
+  family: quadruped
+  root_part: base
+  dimensions: { length_m: 0.7, width_m: 0.31, height_m: 0.4 }
+  footprint:
+    base_frame: base_link
+    points: [[0.36, -0.2], [0.36, 0.2], [-0.36, 0.2], [-0.36, -0.2]]
+  mass_kg: 15.0
+  passable_door_width_m: 0.6
+  exports:
+    - provider_id: nav2
+      capabilities:
+        - { path: robonix/service/navigation/navigate, description: "Walk to a place in the map frame." }
+        - { path: robonix/service/navigation/navigate/status, description: "Report how the walk goes." }
+        - { path: robonix/service/navigation/navigate/cancel, description: "Stop walking." }
+  components:
+    - id: base
+      type: mobile_base
+      urdf_link: base_link
+      exports:
+        - provider_id: chassis
+          capabilities:
+            - { path: robonix/primitive/chassis/move, description: "Walk a short way or turn, without a map." }
+            - { path: robonix/primitive/chassis/odom, description: "Odometry of the body." }
+            - { path: robonix/primitive/chassis/twist_in, description: "Velocity commands." }
+    - id: lidar
+      type: lidar_2d
+      urdf_link: base_link
+      exports:
+        - provider_id: lidar
+          capabilities:
+            - { path: robonix/primitive/lidar/snapshot, description: "One laser scan." }
+    - id: head_camera
+      type: rgbd_camera
+      urdf_link: head_camera_optical_frame
+      exports:
+        - provider_id: head_camera
+          capabilities:
+            - { path: robonix/primitive/camera/snapshot, description: "Picture of the head camera." }
+            - { path: robonix/primitive/camera/depth_snapshot, description: "Depth picture of the head camera." }
+
+description:
+  summary: "A simulated Unitree Go2 with a lidar and a camera at the front."
+  can_do:
+    - "Map a building and walk to places in it."
+    - "Take pictures."
+  cannot_do:
+    - "Grip things."

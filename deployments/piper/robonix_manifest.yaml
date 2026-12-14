@@ -1,0 +1,54 @@
+# Written by tools/deployment.py from the simulation.
+manifestVersion: 1
+name: embodiedosworld-piper
+catalog:
+  name: robonix.robot.agilex.piper_embodiedosworld
+  version: 0.1.0
+  description: AgileX PiPER simulated in EmbodiedOSWorld.
+  license: Apache-2.0
+  tags: [robot, deploy, simulation, embodiedosworld, piper, manipulation]
+  maintainers: [enkerewpo <enkerewpo@users.noreply.github.com>]
+env: {ROS_DOMAIN_ID: '42', RMW_IMPLEMENTATION: rmw_cyclonedds_cpp}
+system:
+  atlas: {listen: '127.0.0.1:50051'}
+  soma: {robot_yaml: soma.yaml}
+  chronos: {}
+  executor: {listen: '127.0.0.1:50062'}
+  pilot:
+    listen: 127.0.0.1:50071
+    vlm: {upstream: '${VLM_BASE_URL}', api_key: '${VLM_API_KEY}', model: '${VLM_MODEL}'}
+  liaison: {listen: '127.0.0.1:50081'}
+primitive:
+- name: external_camera
+  url: https://github.com/enkerewpo/primitive-embodiedosworld-rbnx
+  branch: main
+  manifest: package_manifest.camera.yaml
+  config: {camera: external}
+- name: wrist_camera
+  url: https://github.com/enkerewpo/primitive-embodiedosworld-rbnx
+  branch: main
+  manifest: package_manifest.camera.yaml
+  config: {camera: wrist, streams: false}
+- {name: arm, url: 'https://github.com/enkerewpo/primitive-embodiedosworld-rbnx', branch: main, manifest: package_manifest.arm.yaml}
+- name: gripper
+  url: https://github.com/enkerewpo/primitive-embodiedosworld-rbnx
+  branch: main
+  manifest: package_manifest.gripper.yaml
+  config: {max_width_m: 0.07}
+- name: robot_description
+  url: https://github.com/enkerewpo/primitive-embodiedosworld-rbnx
+  branch: main
+  manifest: package_manifest.robot_description.yaml
+  config:
+    surroundings:
+    - name: table
+      center_m: [0.395, 0.0, -0.073]
+      size_m: [0.47, 0.72, 0.044]
+    - name: bench
+      center_m: [-0.06, 0.0, -0.022]
+      size_m: [0.44, 0.72, 0.044]
+service:
+- name: arm_manipulation
+  url: https://github.com/syswonder/service-arm-manipulation-rbnx
+  branch: main
+  config: {arm_provider_id: arm, robot_description_provider_id: robot_description, workcell_path: config/workcell.yaml}

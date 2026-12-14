@@ -18,15 +18,20 @@ EmbodiedOSWorld 不依赖 Robonix，二者之间的适配代码全部位于本�
 
 ## 环境要求
 
-需要安装 Docker 的 Linux 系统、[`uv`](https://docs.astral.sh/uv/)，以及已安装的 [Robonix](https://github.com/syswonder/robonix)（可执行 `rbnx --version`）。无需 GPU。两个仓库应置于同一目录下。
+需要安装 Docker 的 Linux 系统、[`uv`](https://docs.astral.sh/uv/)，以及 [Robonix](https://github.com/syswonder/robonix/tree/dev#command-line) 的 `dev` 分支。1.1.0 发布版缺少所需组件，无法使用。其余两个仓库应置于同一目录下。
 
 ```sh
+git clone --recursive -b dev https://github.com/syswonder/robonix.git
+(cd robonix && make install)
 git clone https://github.com/enkerewpo/EmbodiedOSWorld.git
 git clone https://github.com/enkerewpo/primitive-embodiedosworld-rbnx.git
 (cd EmbodiedOSWorld && uv sync)
 cd primitive-embodiedosworld-rbnx
 export ROS_DOMAIN_ID=42
+export VLM_BASE_URL=http://127.0.0.1:9/v1 VLM_API_KEY=none VLM_MODEL=none
 ```
+
+Robonix 启动时要求提供模型地址。示例不使用模型，在需要以自然语言下达任务之前，三个 `VLM_` 变量可填写任意值。各终端均须设置上述四个变量。
 
 网络较慢时，可将 `PIP_INDEX_URL` 设为就近镜像，将 `EOW_ROS_IMAGE` 设为本地的 ROS 2 Humble 镜像。
 
@@ -43,7 +48,7 @@ TIAGo 从图书馆大厅出发，事先没有地图。导航服务控制机器�
 **2. 启动仿真**（第一个终端）。任务文件之后的参数为需要额外启用的相机。
 
 ```sh
-EOW_RENDERER=classic sim/start.sh ../EmbodiedOSWorld/examples/ros2/library.episode.json head_camera
+sim/start.sh ../EmbodiedOSWorld/examples/ros2/library.episode.json head_camera
 ```
 
 **3. 启动 Robonix**（第二个终端）。需等待第一个终端提示机器人已就绪。
@@ -131,7 +136,38 @@ service:
 
 `deployments/library/config/nav2_params.yaml` 为 TIAGo 的 Nav2 参数，`config/workcell.yaml` 为机械臂服务的参数。更换机器人时，可复制后修改外形轮廓和运动限制。
 
+## 在 RViz 中查看
+
+`sim/rviz.sh map` 显示地图和全局代价地图，`sim/rviz.sh robot` 显示机器人周围的局部代价地图，`sim/rviz.sh cloud` 显示三维激光雷达点云，`sim/rviz.sh tf` 显示坐标系。机器人不是 `tiago` 时，需在末尾加上名称，例如 `sim/rviz.sh robot go2`。
+
 ## 更换机器人或场景
+
+所有机器人共用本仓库及其中的设备软件包，每种机器人在 `deployments` 下有一个配置目录：
+
+| 机器人 | 名称 | 部署目录 | 服务 |
+| --- | --- | --- | --- |
+| PAL TIAGo | `tiago` | [`deployments/library`](deployments/library) | 建图、导航、机械臂 |
+| Unitree Go2 | `go2` | [`deployments/go2`](deployments/go2) | 建图、导航 |
+| Unitree Go2 + AgileX PiPER | `go2_piper` | [`deployments/go2_piper`](deployments/go2_piper) | 建图、导航、机械臂 |
+| Franka Panda | `panda` | [`deployments/table`](deployments/table) | 机械臂 |
+| Universal Robots UR5e | `ur5e` | [`deployments/ur5e`](deployments/ur5e) | 机械臂 |
+| Kinova Gen3 | `gen3` | [`deployments/gen3`](deployments/gen3) | 机械臂 |
+| UFACTORY xArm7 | `xarm7` | [`deployments/xarm7`](deployments/xarm7) | 机械臂 |
+| AgileX PiPER | `piper` | [`deployments/piper`](deployments/piper) | 机械臂 |
+
+`EOW_ROBOT` 用于替换任务文件中的机器人。以下命令启动桌面场景中的 UR5e：
+
+```sh
+EOW_ROBOT=ur5e sim/start.sh ../EmbodiedOSWorld/examples/ros2/table.episode.json external wrist
+```
+
+`tools/deployment.py` 根据仿真生成部署目录，适用于更换机器人、更换激光雷达或接入自定义机器人。生成的目录与 [Robonix 机器人目录](https://packages.robonix.ai/robots/)中的机器人格式一致，清单中包含 `catalog` 信息：
+
+```sh
+uv run --project ../EmbodiedOSWorld --with pyyaml tools/deployment.py go2 deployments/my_go2 --lidar mid360
+```
+
+`deployments/library` 中的 `robonix_manifest.mid360.yaml` 用于搭载 Livox Mid-360 的 TIAGo，由 RTAB-Map 建图并进行视觉回环检测。各文件的写法见[为 Robonix 配置机器人本体](https://embodiedos.world/zh/robonix-robots.html)。
 
 机器人和场景由[任务文件](https://embodiedos.world/zh/recording)指定。复制 `EmbodiedOSWorld/examples/ros2/` 中的任务文件，修改 `robot` 和 `scene`，再将其路径传给 `sim/start.sh`。关节、相机和运动限制由仿真提供，无需另行配置。足式机器人同样接受速度指令。
 
@@ -139,6 +175,8 @@ service:
 | --- | --- |
 | `EOW_HOME` | EmbodiedOSWorld 的路径，仅在两个仓库不在同一目录时需要 |
 | `EOW_ADDRESS` | 已在别处运行的 `eow serve` 地址，格式为 `host:port`。该服务仅监听本机，跨机访问须经由 `ssh -L` 等隧道 |
+| `EOW_RENDERER` | 设为 `classic` 时不使用显卡渲染相机图像，画面较为简单 |
+| `EOW_ROBOT`、`EOW_LIDAR` | 替换任务文件中的机器人和三维激光雷达（`16-ring` 或 `mid360`） |
 | `EOW_RATE` | 仿真速度上限，即每秒现实时间对应的仿真秒数，默认为 1 |
 | `EOW_POINTS` | 设为 `false` 时关闭三维激光雷达。该传感器在大型室外场景中开销较大 |
 | `EOW_RUNS` | 仿真记录的保存目录 |

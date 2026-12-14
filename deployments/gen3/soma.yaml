@@ -1,0 +1,53 @@
+# Written by tools/deployment.py from the simulation.
+urdf: {path: ./gen3.urdf, root_link: base_link, model_name: gen3}
+robot:
+  id: eow_gen3
+  display_name: Kinova Gen3 in EmbodiedOSWorld
+  family: manipulator
+  root_part: arm
+  mass_kg: 9.2
+  exports:
+  - provider_id: arm_manipulation
+    capabilities:
+    - {path: robonix/service/arm_manipulation/move_to_named, description: Move the arm to a named posture.}
+    - {path: robonix/service/arm_manipulation/move_to_pose, description: Move the tool to a pose in base_link.}
+    - {path: robonix/service/arm_manipulation/status, description: Report how the motion goes.}
+  components:
+  - id: external_camera
+    type: rgbd_camera
+    urdf_link: base_link
+    exports:
+    - provider_id: external_camera
+      capabilities:
+      - {path: robonix/primitive/camera/snapshot, description: A picture.}
+      - {path: robonix/primitive/camera/depth_snapshot, description: A depth picture.}
+  - id: wrist_camera
+    type: rgbd_camera
+    urdf_link: wrist_optical_frame
+    exports:
+    - provider_id: wrist_camera
+      capabilities:
+      - {path: robonix/primitive/camera/snapshot, description: A picture.}
+      - {path: robonix/primitive/camera/depth_snapshot, description: A depth picture.}
+  - id: arm
+    type: arm
+    urdf_link: bracelet_link
+    exports:
+    - provider_id: arm
+      capabilities:
+      - {path: robonix/primitive/arm/joint_states, description: Measured joints.}
+      - {path: robonix/primitive/arm/end_pose, description: Measured pose of the tool in base_link.}
+  - id: gripper
+    type: gripper
+    urdf_link: tcp
+    exports:
+    - provider_id: gripper
+      capabilities:
+      - {path: robonix/primitive/gripper/open, description: Open the fingers.}
+      - {path: robonix/primitive/gripper/grip, description: Close the fingers until they hold something.}
+      - {path: robonix/primitive/gripper/move, description: Set the width between the fingers.}
+      - {path: robonix/primitive/gripper/state, description: 'Width, and whether something is held.'}
+description:
+  summary: A simulated Kinova Gen3.
+  can_do: ['Move the arm along planned paths, and grip small things.', Take pictures.]
+  cannot_do: [Leave its table.]

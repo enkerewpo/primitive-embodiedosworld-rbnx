@@ -1,0 +1,167 @@
+Panels:
+- Class: rviz_common/Displays
+  Name: Displays
+  Help Height: 0
+  Property Tree Widget:
+    Expanded:
+    - /TF1
+    - /TF1/Tree1
+    Splitter Ratio: 0.55
+  Tree Height: 500
+Visualization Manager:
+  Class: ''
+  Displays:
+  - Class: rviz_default_plugins/Grid
+    Name: Grid
+    Enabled: true
+    Value: true
+    Alpha: 0.4
+    Cell Size: 1
+    Color: 160; 160; 164
+    Line Style:
+      Line Width: 0.03
+      Value: Lines
+    Normal Cell Count: 0
+    Offset:
+      X: 0
+      Y: 0
+      Z: 0
+    Plane: XY
+    Plane Cell Count: 60
+    Reference Frame: <Fixed Frame>
+  - Class: rviz_default_plugins/RobotModel
+    Name: Robot Model
+    Enabled: true
+    Value: true
+    Alpha: 1.0
+    Collision Enabled: false
+    Visual Enabled: true
+    Description File: /robot/robot.urdf
+    Description Source: File
+    Description Topic:
+      Depth: 5
+      Durability Policy: Transient Local
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Value: /robot_description_file
+    TF Prefix: ''
+    Update Interval: 0
+  - Class: rviz_default_plugins/TF
+    Name: TF
+    Enabled: true
+    Value: true
+    Frame Timeout: 15
+    Frames:
+      All Enabled: false
+      imu_link:
+        Value: false
+      gnss_link:
+        Value: true
+      lidar:
+        Value: true
+      laser:
+        Value: false
+      head_1_link:
+        Value: false
+      head_2_link:
+        Value: false
+      head_camera_optical_frame:
+        Value: true
+      wrist_optical_frame:
+        Value: true
+      torso_lift_link:
+        Value: true
+      tcp:
+        Value: true
+      base_footprint:
+        Value: false
+      base_link:
+        Value: true
+      map:
+        Value: false
+      odom:
+        Value: false
+      wheel_left_link:
+        Value: false
+      wheel_right_link:
+        Value: false
+      gripper_left_finger_link:
+        Value: false
+      gripper_right_finger_link:
+        Value: false
+      arm_1_link:
+        Value: true
+      arm_2_link:
+        Value: false
+      arm_3_link:
+        Value: true
+      arm_4_link:
+        Value: true
+      arm_5_link:
+        Value: true
+      arm_6_link:
+        Value: false
+      arm_7_link:
+        Value: false
+      caster_back_left_1_link:
+        Value: false
+      caster_back_left_2_link:
+        Value: false
+      caster_back_right_1_link:
+        Value: false
+      caster_back_right_2_link:
+        Value: false
+      caster_front_left_1_link:
+        Value: false
+      caster_front_left_2_link:
+        Value: false
+      caster_front_right_1_link:
+        Value: false
+      caster_front_right_2_link:
+        Value: false
+    Marker Scale: 0.55
+    Show Arrows: true
+    Show Axes: true
+    Show Names: true
+    Update Interval: 0
+    Tree: {}
+  Enabled: true
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: map
+    Frame Rate: 30
+  Name: root
+  Tools:
+  - Class: rviz_default_plugins/MoveCamera
+  - Class: rviz_default_plugins/Measure
+    Line color: 128; 128; 0
+  Transformation:
+    Current:
+      Class: rviz_default_plugins/TF
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Name: Current View
+      Target Frame: base_footprint
+      Near Clip Distance: 0.01
+      Distance: 2.7
+      Pitch: 0.25
+      Yaw: 1.1
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0.75
+      Focal Shape Fixed Size: true
+      Focal Shape Size: 0.05
+      Field of View: 0.785
+      Invert Z Axis: false
+      Value: Orbit (rviz_default_plugins)
+    Saved: null
+Window Geometry:
+  Displays:
+    collapsed: false
+  Height: 900
+  Width: 1600
+  X: 0
+  Y: 0

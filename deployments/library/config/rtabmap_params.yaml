@@ -1,0 +1,30 @@
+# RTAB-Map for a Mid-360 on TIAGo and its head camera. The pictures find places that the robot has seen before, and
+# the points of the lidar then align the two visits.
+RGBD/CreateOccupancyGrid: true
+RGBD/NeighborLinkRefining: true
+RGBD/ProximityBySpace: true
+RGBD/AngularUpdate: 0.1
+RGBD/LinearUpdate: 0.1
+RGBD/OptimizeMaxError: 3.0
+Rtabmap/DetectionRate: 2.0
+Kp/MaxFeatures: 500          # more than 0 turns visual loop closure on
+Vis/MinInliers: 15
+Reg/Strategy: 2              # pictures first, then the points
+Reg/Force3DoF: true
+Icp/PointToPlane: true
+Icp/VoxelSize: 0.1
+Icp/MaxCorrespondenceDistance: 0.5
+Icp/MaxTranslation: 1.0
+Icp/MaxRotation: 0.78
+Icp/CorrespondenceRatio: 0.2
+Optimizer/Strategy: 1
+Grid/3D: false
+Grid/CellSize: 0.05
+Grid/RangeMax: 10.0
+Grid/RayTracing: true
+Grid/NormalsSegmentation: false
+Grid/MaxGroundHeight: 0.08
+Grid/MaxObstacleHeight: 1.4
+Grid/FootprintLength: 0.75
+Grid/FootprintWidth: 0.6
+Grid/FootprintHeight: 1.4
