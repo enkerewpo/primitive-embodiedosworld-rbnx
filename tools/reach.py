@@ -2,7 +2,7 @@
 
 tools/reach.py <output.json> <count> <min x> <min y> <min z> <max x> <max y> <max z>
 
-The box is in the frame of the arm. The tool keeps its present tilt and turns by up to 40 degrees about the vertical.
+The box is in the frame of the arm. The tool keeps the tilt of the posture home and turns by up to 40 degrees about the vertical.
 """
 import json
 import math
@@ -17,6 +17,7 @@ import client
 
 output, count, box = Path(sys.argv[1]), int(sys.argv[2]), np.array(sys.argv[3:], float).reshape(2, 3)
 random, rows = np.random.default_rng(0), []
+client.arm("move_to_named", pose_name="home", speed_scale=.8)
 start = client.arm("inspect")["pose"]
 for i in range(count):
     turn = Rotation.from_euler("z", random.uniform(-40, 40), degrees=True)*Rotation.from_quat(start["quaternion_xyzw"])

@@ -6,4 +6,4 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3-pip pyt
     && rm -rf /var/lib/apt/lists/*
 # The arm manipulation service plans with the same version of MuJoCo.
 RUN python3 -m pip install --no-cache-dir "grpcio>=1.80" "protobuf>=6.33.6,<8" "mcp>=1.27,<2" "fastmcp>=3,<5" \
-      "pyyaml>=6" "numpy<2" pillow mujoco==3.17.0
+      "pyyaml>=6" "numpy<2" scipy pillow mujoco==3.17.0
