@@ -1,0 +1,12 @@
+[contract]
+id = "robonix/primitive/arm/stop_motion"
+version = "1"
+kind = "primitive"
+idl = "pick_pilot/srv/Empty.srv"
+description = "Stop the arm where it is and confirm that it rests."
+
+[mode]
+type = "rpc"
+
+[semantics]
+user_invocable = false

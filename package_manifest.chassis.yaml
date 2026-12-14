@@ -1,0 +1,20 @@
+manifestVersion: 1
+package:
+  name: robonix.primitive.embodiedosworld.chassis
+  version: 0.1.0
+  description: "Base of a simulated robot: velocity, odometry and short moves."
+  tags: [primitive, simulation, embodiedosworld, chassis]
+  maintainers:
+    - wheatfox <wheatfox17@icloud.com>
+  license: Apache-2.0
+build: bash scripts/build.sh
+start: bash scripts/start.sh chassis
+stop: bash scripts/stop.sh chassis
+capabilities:
+  - name: robonix/primitive/chassis/driver
+  - name: robonix/primitive/chassis/move
+    transport: grpc
+  - name: robonix/primitive/chassis/odom
+    transport: ros2
+  - name: robonix/primitive/chassis/twist_in
+    transport: ros2

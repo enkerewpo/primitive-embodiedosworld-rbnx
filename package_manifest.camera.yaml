@@ -1,0 +1,24 @@
+manifestVersion: 1
+package:
+  name: robonix.primitive.embodiedosworld.camera
+  version: 0.1.0
+  description: "RGB-D camera of a simulated robot."
+  tags: [primitive, simulation, embodiedosworld, camera]
+  maintainers:
+    - wheatfox <wheatfox17@icloud.com>
+  license: Apache-2.0
+build: bash scripts/build.sh
+start: bash scripts/start.sh camera
+stop: bash scripts/stop.sh camera
+capabilities:
+  - name: robonix/primitive/camera/driver
+  - name: robonix/primitive/camera/rgb
+    transport: ros2
+  - name: robonix/primitive/camera/depth
+    transport: ros2
+  - name: robonix/primitive/camera/intrinsics
+    transport: ros2
+  - name: robonix/primitive/camera/snapshot
+    transport: mcp
+  - name: robonix/primitive/camera/depth_snapshot
+    transport: mcp

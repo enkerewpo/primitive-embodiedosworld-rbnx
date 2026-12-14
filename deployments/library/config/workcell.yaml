@@ -1,0 +1,24 @@
+# What the arm manipulation service has to know about this robot. All poses are in base_link.
+frame_id: base_link
+motion_backend: model_trajectory
+calibration_path: config/camera.json
+ready_pose_path: config/home.json
+place_locations_path: config/places.json
+named_poses:
+  home: ready
+  drive:              # within 0.46 m of the center; config/nav2_params.yaml has the outline
+    joints_rad: [2.67, 0.97, -1.46, 2.18, 1.03, -1.10, 0.15]
+    motion_mode: joints
+    pose:
+      frame_id: base_link
+      position_m: [-0.06, 0.32, 0.71]
+      quaternion_xyzw: [0, 0, 0, 1]
+workspace_m:
+  min: [-0.6, -0.9, 0.05]
+  max: [1.0, 0.9, 1.6]
+maximum_speed_scale: 1.0
+motion_timeout_s: 120
+planning_timeout_s: 10
+position_tolerance_m: 0.008
+orientation_tolerance_deg: 3
+joint_tolerance_rad: 0.02

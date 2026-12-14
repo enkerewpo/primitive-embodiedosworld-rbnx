@@ -1,0 +1,81 @@
+urdf:
+  path: ./tiago.urdf
+  root_link: base_link
+  model_name: tiago
+
+robot:
+  id: eow_tiago
+  display_name: "TIAGo in EmbodiedOSWorld"
+  family: mobile_manipulator
+  root_part: base
+  dimensions: { length_m: 0.56, width_m: 0.56, height_m: 1.2 }
+  footprint:
+    base_frame: base_link
+    points: [[0.28, -0.28], [0.28, 0.46], [-0.17, 0.46], [-0.28, 0.28], [-0.28, -0.28]]
+  mass_kg: 72.0
+  passable_door_width_m: 0.85
+  exports:
+    - provider_id: navigation
+      capabilities:
+        - { path: robonix/service/navigation/navigate, description: "Drive to a place in the map frame." }
+        - { path: robonix/service/navigation/navigate/status, description: "Report how the drive goes." }
+        - { path: robonix/service/navigation/navigate/cancel, description: "Stop driving." }
+    - provider_id: arm_manipulation
+      capabilities:
+        - { path: robonix/service/arm_manipulation/move_to_named, description: "Move the arm to the posture home or drive." }
+        - { path: robonix/service/arm_manipulation/move_to_pose, description: "Move the tool to a pose in base_link." }
+        - { path: robonix/service/arm_manipulation/status, description: "Report how the motion goes." }
+  components:
+    - id: base
+      type: mobile_base
+      urdf_link: base_link
+      exports:
+        - provider_id: chassis
+          capabilities:
+            - { path: robonix/primitive/chassis/move, description: "Drive a short way or turn, without a map." }
+            - { path: robonix/primitive/chassis/odom, description: "Odometry of the base." }
+            - { path: robonix/primitive/chassis/twist_in, description: "Velocity commands." }
+    - id: lidar
+      type: lidar_2d
+      urdf_link: base_link
+      exports:
+        - provider_id: lidar
+          capabilities:
+            - { path: robonix/primitive/lidar/snapshot, description: "One laser scan." }
+    - id: head_camera
+      type: rgbd_camera
+      urdf_link: head_camera_optical_frame
+      exports:
+        - provider_id: head_camera
+          capabilities:
+            - { path: robonix/primitive/camera/snapshot, description: "Picture of the head camera." }
+            - { path: robonix/primitive/camera/depth_snapshot, description: "Depth picture of the head camera." }
+    - id: arm
+      type: arm
+      urdf_link: arm_7_link
+      exports:
+        - provider_id: arm
+          capabilities:
+            - { path: robonix/primitive/arm/joint_states, description: "Measured joints." }
+            - { path: robonix/primitive/arm/end_pose, description: "Measured pose of the tool in base_link." }
+    - id: gripper
+      type: gripper
+      urdf_link: tcp
+      exports:
+        - provider_id: gripper
+          capabilities:
+            - { path: robonix/primitive/gripper/open, description: "Open the fingers." }
+            - { path: robonix/primitive/gripper/grip, description: "Close the fingers until they hold something." }
+            - { path: robonix/primitive/gripper/move, description: "Set the width between the fingers." }
+            - { path: robonix/primitive/gripper/state, description: "Width, and whether something is held." }
+
+description:
+  summary: "A simulated TIAGo with a seven-joint arm, a gripper, cameras on the head and the wrist, and a lidar."
+  can_do:
+    - "Map a building and drive to places in it."
+    - "Move the arm along planned paths, and grip small things."
+    - "Take pictures."
+  cannot_do:
+    - "Climb stairs."
+  notes:
+    - "Bring the arm to the posture drive before driving."

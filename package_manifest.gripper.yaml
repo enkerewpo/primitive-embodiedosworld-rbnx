@@ -1,0 +1,25 @@
+manifestVersion: 1
+package:
+  name: robonix.primitive.embodiedosworld.gripper
+  version: 0.1.0
+  description: "Gripper of a simulated robot."
+  tags: [primitive, simulation, embodiedosworld, gripper]
+  maintainers:
+    - wheatfox <wheatfox17@icloud.com>
+  license: Apache-2.0
+build: bash scripts/build.sh
+start: bash scripts/start.sh gripper
+stop: bash scripts/stop.sh gripper
+capabilities:
+  - name: robonix/primitive/gripper/info
+    transport: grpc
+  - name: robonix/primitive/gripper/move
+    transport: grpc
+  - name: robonix/primitive/gripper/grip
+    transport: grpc
+  - name: robonix/primitive/gripper/open
+    transport: grpc
+  - name: robonix/primitive/gripper/stop
+    transport: grpc
+  - name: robonix/primitive/gripper/state
+    transport: ros2

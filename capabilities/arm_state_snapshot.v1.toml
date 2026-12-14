@@ -1,0 +1,12 @@
+[contract]
+id = "robonix/primitive/arm/state_snapshot"
+version = "1"
+kind = "primitive"
+idl = "pick_pilot/srv/Empty.srv"
+description = "Measured joints and tool pose, and whether the arm is at rest and ready."
+
+[mode]
+type = "rpc"
+
+[semantics]
+user_invocable = false

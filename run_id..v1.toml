@@ -1,0 +1,12 @@
+[contract]
+id = "robonix/primitive/arm/execute_trajectory Exchange Start a timed joint trajectory and return its run_id."
+version = "1"
+kind = "primitive"
+idl = "pick_pilot/srv/.srv"
+description = "arm/execute_trajectory Exchange Start a timed joint trajectory and return its run_id."
+
+[mode]
+type = "rpc"
+
+[semantics]
+user_invocable = false

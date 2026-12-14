@@ -1,0 +1,35 @@
+manifestVersion: 1
+package:
+  name: robonix.primitive.embodiedosworld.arm
+  version: 0.1.0
+  description: "Arm of a simulated robot: state, joint commands and timed trajectories."
+  tags: [primitive, simulation, embodiedosworld, arm]
+  maintainers:
+    - wheatfox <wheatfox17@icloud.com>
+  license: Apache-2.0
+build: bash scripts/build.sh
+start: bash scripts/start.sh arm
+stop: bash scripts/stop.sh arm
+capabilities:
+  - name: robonix/primitive/arm/driver
+  - name: robonix/primitive/arm/joint_states
+    transport: ros2
+  - name: robonix/primitive/arm/end_pose
+    transport: ros2
+  - name: robonix/primitive/arm/joint_command
+    transport: ros2
+  - name: robonix/primitive/arm/arm_capabilities
+    path: capabilities/arm_arm_capabilities.v1.toml
+    transport: mcp
+  - name: robonix/primitive/arm/state_snapshot
+    path: capabilities/arm_state_snapshot.v1.toml
+    transport: mcp
+  - name: robonix/primitive/arm/execute_trajectory
+    path: capabilities/arm_execute_trajectory.v1.toml
+    transport: mcp
+  - name: robonix/primitive/arm/trajectory_status
+    path: capabilities/arm_trajectory_status.v1.toml
+    transport: mcp
+  - name: robonix/primitive/arm/stop_motion
+    path: capabilities/arm_stop_motion.v1.toml
+    transport: mcp

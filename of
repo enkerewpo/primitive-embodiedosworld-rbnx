@@ -1,0 +1,12 @@
+[contract]
+id = "robonix/primitive/arm/trajectory_status Exchange State of the trajectory with the given operation_id."
+version = "1"
+kind = "primitive"
+idl = "pick_pilot/srv/.srv"
+description = "arm/trajectory_status Exchange State of the trajectory with the given operation_id."
+
+[mode]
+type = "rpc"
+
+[semantics]
+user_invocable = false

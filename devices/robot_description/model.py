@@ -1,0 +1,62 @@
+"""The model that a motion planner needs: robot, limits, contacts that are fine, and what stands around the robot."""
+import xml.etree.ElementTree as ET
+
+import mujoco
+import numpy as np
+
+PRECISE = .0005     # m; deeper contacts count
+SAMPLES = 100
+ALWAYS = .95
+
+
+def surround(urdf, boxes):
+    """Add fixed boxes, such as the table, to the description. Positions are in the root frame."""
+    robot = ET.fromstring(urdf)
+    root = ({link.get("name") for link in robot.findall("link")}
+            - {joint.find("child").get("link") for joint in robot.findall("joint")}).pop()
+    for box in boxes:
+        link = ET.SubElement(robot, "link", name=box["name"])
+        for use in ("visual", "collision"):
+            shape = ET.SubElement(link, use, name=box["name"])
+            size = " ".join(f"{v:g}" for v in box["size_m"])
+            ET.SubElement(ET.SubElement(shape, "geometry"), "box", size=size)
+        joint = ET.SubElement(robot, "joint", name=f"{box['name']}_joint", type="fixed")
+        ET.SubElement(joint, "parent", link=root)
+        ET.SubElement(joint, "child", link=box["name"])
+        ET.SubElement(joint, "origin", xyz=" ".join(f"{v:g}" for v in box["center_m"]), rpy="0 0 0")
+    return ET.tostring(robot, encoding="unicode")
+
+
+def touching(model, data):
+    mujoco.mj_forward(model, data)
+    return {tuple(sorted((model.geom(c.geom1).name, model.geom(c.geom2).name)))
+            for c in data.contact if c.dist < -PRECISE}
+
+
+def describe(urdf, joints, names, *, tool_frame, boxes, speed, acceleration):
+    """`joints` holds the present position of every joint, and `names` the joints that the planner moves.
+
+    The collision shapes are simpler than the robot, so some neighbors always overlap. Two parts may touch if they do
+    so now, or in almost every posture of the arm. Nothing may touch the surroundings.
+    """
+    xml = surround(urdf, boxes)
+    spec = mujoco.MjSpec.from_string(xml)
+    spec.body(tool_frame).add_site(name="tool")  # The planner adds one too, which keeps this frame from merging away.
+    model = spec.compile()
+    data = mujoco.MjData(model)
+    for name, value in joints.items():
+        data.qpos[model.joint(name).qposadr[0]] = value
+    present = data.qpos.copy()
+    allowed, counts = touching(model, data), {}
+    ranges, random = np.array([model.joint(n).range for n in names]), np.random.default_rng(0)
+    for _ in range(SAMPLES):
+        for name, value in zip(names, random.uniform(*ranges.T)):
+            data.qpos[model.joint(name).qposadr[0]] = value
+        for pair in touching(model, data):
+            counts[pair] = counts.get(pair, 0)+1
+    allowed |= {pair for pair, n in counts.items() if n >= ALWAYS*SAMPLES}
+    around = {f"{box['name']}_{use}" for box in boxes for use in ("collision", "visual")}
+    return dict(format="urdf", xml=xml, collision_model_complete=True, joint_names=list(names), tip_link=tool_frame,
+                tool_offset_m=[0, 0, 0], velocity_limits=[speed]*len(names),
+                acceleration_limits=[acceleration]*len(names), qpos=present.tolist(),
+                allowed_contacts=[list(p) for p in sorted(allowed) if not around & set(p)])

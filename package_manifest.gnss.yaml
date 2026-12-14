@@ -1,0 +1,15 @@
+manifestVersion: 1
+package:
+  name: robonix.primitive.embodiedosworld.gnss
+  version: 0.1.0
+  description: "Satellite receiver of a simulated robot."
+  tags: [primitive, simulation, embodiedosworld, gnss]
+  maintainers:
+    - wheatfox <wheatfox17@icloud.com>
+  license: Apache-2.0
+build: bash scripts/build.sh
+start: bash scripts/start.sh gnss
+stop: bash scripts/stop.sh gnss
+capabilities:
+  - name: robonix/primitive/gnss/fix
+    transport: ros2
