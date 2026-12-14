@@ -12,6 +12,7 @@ DOWN = client.arm("inspect")["pose"]["quaternion_xyzw"]
 
 
 def look():
+    client.arm("move_to_named", pose_name="home", speed_scale=.8)  # out of the picture
     rgb, depth, k, camera = robot.get_rgbd("external_optical_frame")
     v, u = np.indices(depth.shape)
     points = np.stack(((u-k[0, 2])*depth/k[0, 0], (v-k[1, 2])*depth/k[1, 1], depth), -1)@camera[:3, :3].T+camera[:3, 3]
