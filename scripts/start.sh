@@ -4,6 +4,7 @@ set -euo pipefail
 device="${1:?which device?}"
 cd "${RBNX_PACKAGE_ROOT:-$(dirname "$0")/..}"
 name="${RBNX_INSTANCE_NAME:-$device}"
+docker rm -f "eow_primitive_$name" >/dev/null 2>&1 || true  # left over if an earlier boot was cut short
 exec docker run --rm --init --name "eow_primitive_$name" --network host --ipc host \
   -e ROBONIX_ATLAS="${ROBONIX_ATLAS:-127.0.0.1:50051}" -e RBNX_INSTANCE_NAME="$name" \
   -e ROBONIX_PROVIDER_BIND_HOST="${ROBONIX_PROVIDER_BIND_HOST:-127.0.0.1}" \

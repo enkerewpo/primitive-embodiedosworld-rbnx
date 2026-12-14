@@ -96,12 +96,5 @@ def initialize(config):
     return Ok()
 
 
-@provider.on_shutdown
-def shutdown():
-    if velocity is not None:
-        send()
-    return Ok()
-
-
 if __name__ == "__main__":
     provider.run()
